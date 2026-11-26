@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>CloudNotes | Cloud Notes App</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f1ff;
+      color: #29243b;
+    }
+
+    header {
+      background: #7562d9;
+      color: white;
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 27px;
+    }
+
+    header p {
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 15px #00000010;
+    }
+
+    #authSection {
+      max-width: 420px;
+      margin: 60px auto;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #ddd6f4;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #7562d9;
+    }
+
+    textarea {
+      height: 120px;
+      resize: vertical;
+    }
+
+    button {
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 5px 3px 5px 0;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      background: #7562d9;
+      color: white;
+    }
+
+    .edit {
+      background: #eeeaff;
+      color: #6552c2;
+    }
+
+    .delete {
+      background: #ffe5e5;
+      color: #c33;
+    }
+
+    #logout {
+      background: white;
+      color: #7562d9;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #message,
+    #status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #7562d9;
+    }
+
+    #notesGrid {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+      );
+      gap: 18px;
+      margin-top: 15px;
+    }
+
+    .note {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      border-left: 5px solid #7562d9;
+      overflow-wrap: anywhere;
+      box-shadow: 0 4px 15px #00000010;
+    }
+
+    .note h3 {
+      margin-bottom: 12px;
+    }
+
+    .note p {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      color: #666;
+      margin-bottom: 12px;
+    }
+
+    .note small {
+      display: block;
+      color: #7562d9;
+      margin-bottom: 10px;
+    }
+
+    #noteCount {
+      margin-top: 8px;
+      color: #777;
+    }
+
+    @media (max-width: 500px) {
+      header {
+        padding: 18px;
+      }
+
+      header h1 {
+        font-size: 21px;
+      }
+
+      .container {
+        padding: 0 12px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+
+  <header>
+    <div>
+      <h1>☁ CloudNotes</h1>
+      <p>Your notes, anywhere, anytime.</p>
+    </div>
+
+    <button id="logout" class="hidden">
+      Logout
+    </button>
+  </header>
+
+
+  <!-- LOGIN / SIGNUP -->
+
+  <section id="authSection" class="card">
+
+    <h2 id="authTitle">
+      Welcome to CloudNotes
+    </h2>
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Enter email"
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Enter password"
+    >
+
+    <button id="authButton" class="primary">
+      Login
+    </button>
+
+    <p style="margin-top:15px">
+
+      <span id="switchText">
+        New user?
+      </span>
+
+      <button id="switchMode" class="edit">
+        Create Account
+      </button>
+
+    </p>
+
+    <p id="message"></p>
+
+  </section>
+
+
+  <!-- MAIN APP -->
+
+  <main id="appSection" class="container hidden">
+
+    <!-- CREATE NOTE -->
+
+    <section class="card">
+
+      <h2 id="formTitle">
+        Create New Note ✍️
+      </h2>
+
+      <input
+        id="noteTitle"
+        placeholder="Enter note title"
+      >
+
+      <textarea
+        id="noteContent"
+        placeholder="Write your note here..."
+      ></textarea>
+
+      <button
+        id="saveButton"
+        class="primary"
+      >
+        + Save Note
+      </button>
+
+      <button
+        id="cancelButton"
+        class="edit hidden"
+      >
+        Cancel
+      </button>
+
+      <p id="status"></p>
+
+    </section>
+
+
+    <!-- NOTES -->
+
+    <section>
+
+      <h2>
+        My Notes 📝
+      </h2>
+
+      <input
+        id="search"
+        placeholder="Search notes..."
+      >
+
+      <p id="noteCount">
+        0 Notes
+      </p>
+
+      <div id="notesGrid"></div>
+
+    </section>
+
+  </main>
+
+
+  <!-- FIREBASE -->
+
+  <script type="module">
+
+    // ==========================================
+    // FIREBASE IMPORTS
+    // ==========================================
+
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      updateDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+    // ==========================================
+    // FIREBASE CONFIG
+    // ==========================================
+
+    const firebaseConfig = {
+
+      apiKey:
+        "AIzaSyCmfx0sAVx-Uhc0IyaCZC1vYISnJhU3sVw",
+
+      authDomain:
+        "cloudnotes-5294e.firebaseapp.com",
+
+      projectId:
+        "cloudnotes-5294e",
+
+      storageBucket:
+        "cloudnotes-5294e.firebasestorage.app",
+
+      messagingSenderId:
+        "451540365045",
+
+      appId:
+        "1:451540365045:web:e3e4923e2f1c59dc331fbc",
+
+      measurementId:
+        "G-BL7FN7GZ29"
+    };
+
+
+    // ==========================================
+    // INITIALIZE FIREBASE
+    // ==========================================
+
+    const app = initializeApp(firebaseConfig);
+
+    const auth = getAuth(app);
+
+    const db = getFirestore(app);
+
+
+    console.log("Firebase connected successfully!");
+
+
+    // ==========================================
+    // VARIABLES
+    // ==========================================
+
+    let currentUser = null;
+
+    let notes = [];
+
+    let editingId = null;
+
+    let isSignup = false;
+
+
+    // ==========================================
+    // HTML ELEMENTS
+    // ==========================================
+
+    const authSection =
+      document.getElementById("authSection");
+
+    const appSection =
+      document.getElementById("appSection");
+
+    const message =
+      document.getElementById("message");
+
+    const status =
+      document.getElementById("status");
+
+    const titleInput =
+      document.getElementById("noteTitle");
+
+    const contentInput =
+      document.getElementById("noteContent");
+
+    const notesGrid =
+      document.getElementById("notesGrid");
+
+
+    // ==========================================
+    // LOGIN / SIGNUP SWITCH
+    // ==========================================
+
+    document.getElementById("switchMode").onclick =
+      () => {
+
+        isSignup = !isSignup;
+
+
+        document.getElementById("authTitle").textContent =
+          isSignup
+            ? "Create Account"
+            : "Welcome to CloudNotes";
+
+
+        document.getElementById("authButton").textContent =
+          isSignup
+            ? "Sign Up"
+            : "Login";
+
+
+        document.getElementById("switchText").textContent =
+          isSignup
+            ? "Already registered?"
+            : "New user?";
+
+
+        document.getElementById("switchMode").textContent =
+          isSignup
+            ? "Login"
+            : "Create Account";
+
+
+        message.textContent = "";
+
+      };
+
+
+    // ==========================================
+    // LOGIN / SIGNUP
+    // ==========================================
+
+    document.getElementById("authButton").onclick =
+      async () => {
+
+        const email =
+          document.getElementById("email")
+            .value
+            .trim();
+
+        const password =
+          document.getElementById("password")
+            .value;
+
+
+        if (!email || !password) {
+
+          message.textContent =
+            "Enter email and password!";
+
+          return;
+        }
+
+
+        if (password.length < 6) {
+
+          message.textContent =
+            "Password must be at least 6 characters.";
+
+          return;
+        }
+
+
+        try {
+
+          message.textContent =
+            "Please wait...";
+
+
+          if (isSignup) {
+
+            await createUserWithEmailAndPassword(
+              auth,
+              email,
+              password
+            );
+
+          } else {
+
+            await signInWithEmailAndPassword(
+              auth,
+              email,
+              password
+            );
+
+          }
+
+
+          message.textContent = "";
+
+
+        } catch (error) {
+
+          console.error(error);
+
+          message.textContent =
+            getFriendlyError(error);
+
+        }
+
+      };
+
+
+    // ==========================================
+    // FIREBASE ERROR MESSAGE
+    // ==========================================
+
+    function getFriendlyError(error) {
+
+      switch (error.code) {
+
+        case "auth/email-already-in-use":
+          return "This email is already registered.";
+
+        case "auth/invalid-email":
+          return "Please enter a valid email.";
+
+        case "auth/invalid-credential":
+          return "Wrong email or password.";
+
+        case "auth/user-not-found":
+          return "User not found.";
+
+        case "auth/wrong-password":
+          return "Wrong password.";
+
+        case "auth/weak-password":
+          return "Password must be at least 6 characters.";
+
+        default:
+          return error.message;
+
+      }
+
+    }
+
+
+    // ==========================================
+    // AUTH STATE
+    // ==========================================
+
+    onAuthStateChanged(
+      auth,
+      async (user) => {
+
+        currentUser = user;
+
+
+        if (user) {
+
+          // USER LOGGED IN
+
+          authSection.classList.add("hidden");
+
+          appSection.classList.remove("hidden");
+
+          document
+            .getElementById("logout")
+            .classList.remove("hidden");
+
+
+          await loadNotes();
+
+
+        } else {
+
+          // USER LOGGED OUT
+
+          authSection.classList.remove("hidden");
+
+          appSection.classList.add("hidden");
+
+          document
+            .getElementById("logout")
+            .classList.add("hidden");
+
+
+          notes = [];
+
+          notesGrid.innerHTML = "";
+
+          document.getElementById("noteCount")
+            .textContent = "0 Notes";
+
+        }
+
+      }
+    );
+
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
+
+    document.getElementById("logout").onclick =
+      async () => {
+
+        try {
+
+          await signOut(auth);
+
+        } catch (error) {
+
+          console.error(error);
+
+        }
+
+      };
+
+
+    // ==========================================
+    // USER NOTES COLLECTION
+    // ==========================================
+
+    function notesCollection() {
+
+      if (!currentUser) {
+        throw new Error("User is not logged in.");
+      }
+
+
+      return collection(
+        db,
+        "users",
+        currentUser.uid,
+        "notes"
+      );
+
+    }
+
+
+    // ==========================================
+    // SAVE / UPDATE NOTE
+    // ==========================================
+
+    document.getElementById("saveButton").onclick =
+      async () => {
+
+        const title =
+          titleInput.value.trim();
+
+        const content =
+          contentInput.value.trim();
+
+
+        if (!title || !content) {
+
+          status.textContent =
+            "Please enter title and content.";
+
+          return;
+        }
+
+
+        const button =
+          document.getElementById("saveButton");
+
+
+        try {
+
+          button.disabled = true;
+
+          status.textContent =
+            "Saving...";
+
+
+          // UPDATE
+
+          if (editingId) {
+
+            await updateDoc(
+              doc(
+                notesCollection(),
+                editingId
+              ),
+              {
+                title: title,
+                content: content,
+                updatedAt: serverTimestamp()
+              }
+            );
+
+
+            status.textContent =
+              "Note updated successfully!";
+
+
+          }
+
+          // CREATE
+
+          else {
+
+            await addDoc(
+              notesCollection(),
+              {
+                title: title,
+                content: content,
+                createdAt: serverTimestamp()
+              }
+            );
+
+
+            status.textContent =
+              "Note saved to cloud!";
+
+          }
+
+
+          titleInput.value = "";
+
+          contentInput.value = "";
+
+          resetEditor();
+
+          await loadNotes();
+
+
+        } catch (error) {
+
+          console.error(error);
+
+          status.textContent =
+            getFriendlyError(error);
+
+        } finally {
+
+          button.disabled = false;
+
+        }
+
+      };
+
+
+    // ==========================================
+    // LOAD NOTES
+    // ==========================================
+
+    async function loadNotes() {
+
+      if (!currentUser) return;
+
+
+      try {
+
+        const q =
+          query(
+            notesCollection(),
+            orderBy(
+              "createdAt",
+              "desc"
+            )
+          );
+
+
+        const snapshot =
+          await getDocs(q);
+
+
+        notes =
+          snapshot.docs.map(
+            item => ({
+
+              id: item.id,
+
+              ...item.data()
+
+            })
+          );
+
+
+        displayNotes(notes);
+
+
+      } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+          error.message;
+
+      }
+
+    }
+
+
+    // ==========================================
+    // DISPLAY NOTES
+    // ==========================================
+
+    function displayNotes(list) {
+
+      notesGrid.innerHTML = "";
+
+
+      document.getElementById("noteCount")
+        .textContent =
+          list.length +
+          (
+            list.length === 1
+              ? " Note"
+              : " Notes"
+          );
+
+
+      if (list.length === 0) {
+
+        notesGrid.textContent =
+          "No notes yet. Add your first note!";
+
+        return;
+
+      }
+
+
+      list.forEach(note => {
+
+        const card =
+          document.createElement("div");
+
+        card.className = "note";
+
+
+        const heading =
+          document.createElement("h3");
+
+        heading.textContent =
+          note.title;
+
+
+        const paragraph =
+          document.createElement("p");
+
+        paragraph.textContent =
+          note.content;
+
+
+        const date =
+          document.createElement("small");
+
+        date.textContent =
+          "☁ Saved in Cloud Firestore";
+
+
+        // EDIT BUTTON
+
+        const editButton =
+          document.createElement("button");
+
+        editButton.className =
+          "edit";
+
+        editButton.textContent =
+          "Edit";
+
+
+        editButton.onclick =
+          () => editNote(note);
+
+
+        // DELETE BUTTON
+
+        const deleteButton =
+          document.createElement("button");
+
+        deleteButton.className =
+          "delete";
+
+        deleteButton.textContent =
+          "Delete";
+
+
+        deleteButton.onclick =
+          () => deleteNote(note.id);
+
+
+        card.append(
+          heading,
+          paragraph,
+          date,
+          editButton,
+          deleteButton
+        );
+
+
+        notesGrid.appendChild(card);
+
+      });
+
+    }
+
+
+    // ==========================================
+    // EDIT NOTE
+    // ==========================================
+
+    function editNote(note) {
+
+      editingId = note.id;
+
+
+      titleInput.value =
+        note.title;
+
+
+      contentInput.value =
+        note.content;
+
+
+      document.getElementById("formTitle")
+        .textContent =
+          "Edit Note";
+
+
+      document.getElementById("saveButton")
+        .textContent =
+          "Update Note";
+
+
+      document.getElementById("cancelButton")
+        .classList
+        .remove("hidden");
+
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    }
+
+
+    // ==========================================
+    // RESET EDITOR
+    // ==========================================
+
+    function resetEditor() {
+
+      editingId = null;
+
+
+      document.getElementById("formTitle")
+        .textContent =
+          "Create New Note ✍️";
+
+
+      document.getElementById("saveButton")
+        .textContent =
+          "+ Save Note";
+
+
+      document.getElementById("cancelButton")
+        .classList
+        .add("hidden");
+
+    }
+
+
+    // ==========================================
+    // CANCEL EDIT
+    // ==========================================
+
+    document.getElementById("cancelButton")
+      .onclick = () => {
+
+        titleInput.value = "";
+
+        contentInput.value = "";
+
+        resetEditor();
+
+        status.textContent = "";
+
+      };
+
+
+    // ==========================================
+    // DELETE NOTE
+    // ==========================================
+
+    async function deleteNote(id) {
+
+      if (
+        !confirm("Delete this note?")
+      ) {
+        return;
+      }
+
+
+      try {
+
+        status.textContent =
+          "Deleting...";
+
+
+        await deleteDoc(
+          doc(
+            notesCollection(),
+            id
+          )
+        );
+
+
+        status.textContent =
+          "Note deleted successfully!";
+
+
+        await loadNotes();
+
+
+      } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+          error.message;
+
+      }
+
+    }
+
+
+    // ==========================================
+    // SEARCH NOTES
+    // ==========================================
+
+    document.getElementById("search")
+      .oninput = (event) => {
+
+        const keyword =
+          event.target.value
+            .toLowerCase()
+            .trim();
+
+
+        const filtered =
+          notes.filter(note =>
+
+            note.title
+              .toLowerCase()
+              .includes(keyword)
+
+            ||
+
+            note.content
+              .toLowerCase()
+              .includes(keyword)
+
+          );
+
+
+        displayNotes(filtered);
+
+      };
+
+  </script>
+
+</body>
+</html>
